@@ -13,6 +13,12 @@ class Settings(BaseSettings):
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = ""
+    EMAIL_PROVIDER: str = "smtp"
+    RESEND_API_KEY: str = ""
+    RESEND_FROM: str = ""
+    BREVO_API_KEY: str = ""
+    BREVO_FROM: str = ""
+    BREVO_FROM_NAME: str = "Reportini"
     ENV: str = "dev"
 
     class Config:
