@@ -18,6 +18,10 @@ from app.models.report import ReportCreate
 api_router = APIRouter()
 UPLOAD_DIR = Path("uploads")
 
+def _register_response(message: str, code: str | None) -> RegisterOut:
+    if settings.ENV.lower() != "prod":
+        return RegisterOut(message=message, debug_code=code)
+    return RegisterOut(message=message)
 
 def _get_current_user(db: Session, authorization: str | None) -> User:
     if not authorization:
@@ -97,8 +101,9 @@ def register(payload: RegisterPayload, db: Session = Depends(get_db)):
     try:
         send_verification_email(user.email, code)
     except RuntimeError as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
-    return RegisterOut(message="verification_sent")
+        if settings.ENV.lower() == "prod":
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+    return _register_response("verification_sent", code)
 
 
 @api_router.post("/auth/verify", response_model=TokenOut)
@@ -155,8 +160,9 @@ def resend_code(payload: ResendCodePayload, db: Session = Depends(get_db)):
     try:
         send_verification_email(user.email, code)
     except RuntimeError as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
-    return RegisterOut(message="verification_sent")
+        if settings.ENV.lower() == "prod":
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+    return _register_response("verification_sent", code)
 
 
 @api_router.post("/auth/login", response_model=TokenOut)
