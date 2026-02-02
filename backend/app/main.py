@@ -6,8 +6,10 @@ from fastapi.staticfiles import StaticFiles
 from app.api.routes import api_router
 from app.db.database import Base, engine
 
-app = FastAPI(title="Reportini API")
 UPLOAD_DIR = "uploads"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+app = FastAPI(title="Reportini API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -23,7 +25,6 @@ async def health_check():
 
 @app.on_event("startup")
 def on_startup():
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
     Base.metadata.create_all(bind=engine)
 
 app.include_router(api_router, prefix="/v1")
