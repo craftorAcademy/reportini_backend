@@ -25,6 +25,7 @@ class ResendCodePayload(BaseModel):
 
 class RegisterOut(BaseModel):
     message: str
+    debug_code: str | None = None
 
 
 class TokenOut(BaseModel):
