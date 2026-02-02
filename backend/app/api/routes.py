@@ -100,7 +100,7 @@ def register(payload: RegisterPayload, db: Session = Depends(get_db)):
 
     try:
         send_verification_email(user.email, code)
-    except RuntimeError as exc:
+    except Exception as exc:
         if settings.ENV.lower() == "prod":
             raise HTTPException(status_code=500, detail=str(exc)) from exc
     return _register_response("verification_sent", code)
@@ -159,7 +159,7 @@ def resend_code(payload: ResendCodePayload, db: Session = Depends(get_db)):
 
     try:
         send_verification_email(user.email, code)
-    except RuntimeError as exc:
+    except Exception as exc:
         if settings.ENV.lower() == "prod":
             raise HTTPException(status_code=500, detail=str(exc)) from exc
     return _register_response("verification_sent", code)
